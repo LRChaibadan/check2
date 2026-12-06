@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LR Chaibadan | ระบบเช็คสต็อก</title>
+<style>
+:root{--pink:#db2777;--pink2:#fce7f3;--blue:#2563eb;--blue2:#dbeafe;--ink:#263244;--muted:#64748b;--line:#dbe2ea;--bg:#f6f8fc;--green:#15803d;--red:#dc2626}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,"Noto Sans Thai",sans-serif}
+header{background:linear-gradient(120deg,#7b315c,#a83b79);color:#fff;padding:22px 18px;text-align:center}
+header h1{font-size:clamp(23px,4vw,32px);margin:0 0 5px}header p{margin:0;opacity:.9}
+main{max-width:1180px;margin:26px auto;padding:0 16px 40px}
+.hidden{display:none!important}
+.home-title{text-align:center;margin:12px 0 24px}.home-title h2{margin:0 0 7px}.home-title p{margin:0;color:var(--muted)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px;max-width:800px;margin:0 auto}
+.category{border:1px solid var(--line);background:white;border-radius:20px;padding:30px 20px;text-align:center;cursor:pointer;box-shadow:0 5px 18px #24364b0b;transition:.18s}
+.category:hover{transform:translateY(-3px);box-shadow:0 12px 26px #24364b18}.category .emoji{font-size:48px}.category h3{margin:12px 0 5px;font-size:22px}.category p{margin:0;color:var(--muted)}
+.category.medicine{border-top:6px solid var(--pink)}.category.emergency{border-top:6px solid var(--blue)}
+.toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:16px 0}
+button{border:0;border-radius:10px;padding:10px 15px;font:inherit;font-weight:600;cursor:pointer}
+.back{background:#e8edf4;color:#334155}.save{background:var(--pink);color:white}.save.blue{background:var(--blue)}.secondary{background:#e9eef8;color:#334155}
+h2.page-title{margin:10px 0 5px} .sub{color:var(--muted);margin:0}
+.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 4px 14px #24364b08}
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:12px;background:#fff}
+table{border-collapse:collapse;width:100%;min-width:760px}th,td{border-bottom:1px solid var(--line);padding:10px 11px;text-align:left;vertical-align:middle}
+th{background:#78365f;color:#fff;position:sticky;top:0;z-index:1}tbody tr:nth-child(even){background:#f5f8ed}
+td.num,th.num{text-align:center}input,textarea{font:inherit;border:1px solid #cbd5e1;border-radius:8px;padding:8px;width:100%;min-width:75px;background:white;color:var(--ink)}
+input:focus,textarea:focus{outline:2px solid #93c5fd;border-color:#60a5fa}
+input.qty{max-width:110px;text-align:center}input.exp{min-width:145px}
+.status{font-size:12px;font-weight:700;border-radius:999px;padding:4px 8px;display:inline-block}.ok{background:#dcfce7;color:#166534}.low{background:#fee2e2;color:#991b1b}
+.note{font-size:13px;color:var(--muted);margin:12px 0 0}.message{margin:12px 0 0;font-weight:600;color:var(--green);min-height:22px}
+.emergency table{min-width:980px}.emergency th{background:#334e79}.emergency tbody tr:nth-child(even){background:#f8fafc}.emergency td:nth-child(4),.emergency td:nth-child(6){background:#fff0e8}
+.sign-row{display:flex;align-items:center;gap:12px;max-width:500px;margin:18px auto 4px}.sign-row label{white-space:nowrap;font-weight:600}
+.footer{text-align:center;color:#94a3b8;font-size:12px;margin-top:28px}
+@media(max-width:600px){main{padding:0 10px 30px}.panel{padding:10px}.toolbar button{flex:1}.sign-row{align-items:flex-start;flex-direction:column}.sign-row input{width:100%}}
+</style>
+</head>
+<body>
+<header><h1>LR Chaibadan</h1><p>ระบบตรวจเช็คสต็อกและอุปกรณ์ห้องคลอด</p></header>
+<main>
+<section id="home">
+  <div class="home-title"><h2>เลือกหมวดหมู่ที่ต้องการตรวจสอบ</h2><p>ระบบบันทึกข้อมูลไว้ในอุปกรณ์นี้โดยอัตโนมัติ</p></div>
+  <div class="cards">
+    <button class="category medicine" onclick="openPage('medicine')"><div class="emoji">💊</div><h3>ยาและเวชภัณฑ์</h3><p>เช็คจำนวนคงเหลือและหมายเหตุ</p></button>
+    <button class="category emergency" onclick="openPage('emergency')"><div class="emoji">🚑</div><h3>รถ Emergency</h3><p>เช็คสต็อกรถ Emergency</p></button>
+  </div>
+</section>
+
+<section id="medicine" class="hidden">
+  <div class="toolbar"><button class="back" onclick="openPage('home')">← กลับหน้าหลัก</button></div>
+  <h2 class="page-title">ยาและเวชภัณฑ์</h2><p class="sub">กรอกจำนวนคงเหลือและหมายเหตุ แล้วกดบันทึกข้อมูล</p>
+  <div class="panel" style="margin-top:16px">
+    <div class="toolbar"><button class="save" onclick="saveMedicine()">บันทึกข้อมูล</button><button class="secondary" onclick="resetMedicine()">คืนค่าจำนวนเริ่มต้น</button></div>
+    <div class="table-wrap"><table id="medicineTable">
+      <thead><tr><th class="num">ลำดับ</th><th>หมวด</th><th>ชื่อรายการ</th><th class="num">จำนวนมาตรฐาน</th><th class="num">จำนวนคงเหลือ</th><th>สถานะ</th><th>หมายเหตุ</th></tr></thead><tbody></tbody>
+    </table></div><p id="medMessage" class="message" aria-live="polite"></p>
+    <p class="note">หมายเหตุ: ข้อมูลจะถูกเก็บใน Local Storage ของเบราว์เซอร์และอุปกรณ์ที่ใช้งานนี้ ยังไม่ซิงก์ไป Google Sheets หรืออุปกรณ์อื่น</p>
+  </div>
+</section>
+
+<section id="emergency" class="hidden emergency">
+  <div class="toolbar"><button class="back" onclick="openPage('home')">← กลับหน้าหลัก</button></div>
+  <h2 class="page-title">บันทึกการตรวจเช็ครถ Emergency ห้องคลอด</h2><p class="sub">กรอกผลตรวจของวันที่ 1 และวันที่ 16 พร้อมวันหมดอายุ (EXP.)</p>
+  <div class="panel" style="margin-top:16px">
+    <div class="toolbar"><button class="save blue" onclick="saveEmergency()">บันทึกการตรวจ</button></div>
+    <div class="table-wrap"><table id="emergencyTable">
+      <thead><tr><th class="num">ลำดับ</th><th>รายการ</th><th>จำนวน</th><th>วันที่ 1</th><th>EXP.</th><th>วันที่ 16</th><th>EXP.</th></tr></thead><tbody></tbody>
+    </table></div>
+    <div class="sign-row"><label for="inspector">ลงชื่อผู้ตรวจนับ</label><input id="inspector" placeholder="ชื่อ-นามสกุลผู้ตรวจนับ"></div>
+    <p id="emMessage" class="message" aria-live="polite"></p>
+    <p class="note">ช่อง EXP. ใช้ระบุวันหมดอายุเท่านั้น หากไม่มีวันหมดอายุสามารถเว้นว่างได้ ข้อมูลบันทึกไว้ในเบราว์เซอร์/อุปกรณ์นี้</p>
+  </div>
+</section>
+<div class="footer">LR Chaibadan · ระบบตรวจเช็คภายใน</div>
+</main>
+<script>
+
+// ใส่ URL Web App ของ Google Apps Script ที่ลงท้ายด้วย /exec ตรงนี้
+const GOOGLE_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzhGChTYEhbdj1newLIDk05aFtpTbwkEOiRyZE1eQdgwXIaR3h4tXn0IMGHsBsyYNTSbw/exec';
+
+function isSheetConfigured(){
+  return GOOGLE_APPS_SCRIPT_URL.startsWith('https://script.google.com/macros/s/') &&
+         GOOGLE_APPS_SCRIPT_URL.endsWith('/exec');
+}
+function loadFromGoogleSheet(){
+  if(!isSheetConfigured()) return;
+  const callbackName = '__lrSheetLoad_' + Date.now();
+  const script = document.createElement('script');
+  window[callbackName] = (result) => {
+    try{
+      if(result && result.ok){
+        if(result.medicine) localStorage.setItem('lr_medicine', JSON.stringify(result.medicine));
+        if(result.emergency) localStorage.setItem('lr_emergency', JSON.stringify(result.emergency));
+        renderMedicine();
+        renderEmergency();
+      }
+    }catch(err){ console.error('โหลดข้อมูลจาก Google Sheets ไม่สำเร็จ',err); }
+    finally{ delete window[callbackName]; script.remove(); }
+  };
+  script.onerror = () => { delete window[callbackName]; script.remove(); console.error('เชื่อมต่อ Google Sheets ไม่สำเร็จ'); };
+  script.src = GOOGLE_APPS_SCRIPT_URL + '?action=load&callback=' + callbackName + '&t=' + Date.now();
+  document.body.appendChild(script);
+}
+function postToGoogleSheet(action, payload, onSuccess, onError){
+  if(!isSheetConfigured()){ onError(new Error('ยังไม่ได้ตั้งค่า URL Google Apps Script')); return; }
+  const token = 'lr_' + Date.now() + '_' + Math.random().toString(36).slice(2);
+  const iframeName = 'lr_post_frame_' + token;
+  const iframe = document.createElement('iframe');
+  iframe.name = iframeName;
+  iframe.style.display = 'none';
+  document.body.appendChild(iframe);
+  const form = document.createElement('form');
+  form.method = 'POST';
+  form.action = GOOGLE_APPS_SCRIPT_URL;
+  form.target = iframeName;
+  form.style.display = 'none';
+  const fields = {action, payload: JSON.stringify(payload), token};
+  Object.entries(fields).forEach(([name,value])=>{
+    const input = document.createElement('input');
+    input.type = 'hidden'; input.name = name; input.value = value;
+    form.appendChild(input);
+  });
+  document.body.appendChild(form);
+  let finished = false;
+  const cleanup = () => { window.removeEventListener('message', listener); form.remove(); iframe.remove(); };
+  const timer = setTimeout(()=>{ if(!finished){finished=true;cleanup();onError(new Error('หมดเวลารอการตอบกลับจาก Google Sheets'));}},20000);
+  const listener = (event) => {
+    const data = event.data;
+    if(!data || data.source !== 'LR_CHAIBADAN_SHEETS' || data.token !== token) return;
+    if(finished) return;
+    finished = true; clearTimeout(timer); cleanup();
+    if(data.ok) onSuccess(); else onError(new Error(data.error || 'บันทึกข้อมูลไม่สำเร็จ'));
+  };
+  window.addEventListener('message', listener);
+  form.submit();
+}
+
+const medicines = [
+['ยา','Dexa',4],['ยา','Ampi 1 gm.',4],['ยา','Cefazolin 1 gm.',4],['ยา','Bricanyl',5],
+['ยา','Apresoline 20 mg.',2],['ยา','Vit K 1 mg.',5],['ยา','Uneson',5],
+['ยาในตู้เย็น','Methergin 0.2 mg.',5],['ยาในตู้เย็น','Syntocinon 10 mg.',10],
+['ยาในตู้เย็น','HBV',5],['ยาในตู้เย็น','BCG',5],['IV','10% D/W 500 ml',2],
+['IV','5% D/N/2 1000 ml.',5],['IV','RLS 1000 ml.',5],['IV','5% D/W 100 ml',2],
+['IV','5% D/W 500 ml.',2],['IV','0.9% NSS 1000 ml.',2],['เวชภัณฑ์','Medicut เบอร์ 18',10],
+['เวชภัณฑ์','Medicut เบอร์ 20',10],['เวชภัณฑ์','Medicut เบอร์ 24',10],
+['เวชภัณฑ์','Three way',5],['เวชภัณฑ์','Blood Set',2],['เวชภัณฑ์','Lock',5],
+['เวชภัณฑ์','Urine Bag',5],['เวชภัณฑ์','Foley Cath เบอร์ 16',7],
+['ยา','Cytotec tab',15],['ยา','Duratocin',5],['ยา','10%MgSO4',4],['ยา','50%MgSO4',50]
+];
+const emergencyItems = [
+['Emergency BOX','1'],['Naroxone','1'],['Sterile Water, ใบเลื่อย','1, 1'],['Maconium Aspirate','1'],
+['Guide เด็ก, ผู้ใหญ่','2, 1'],['ไม้กดลิ้น','3'],['KY gelly','1'],['ET tube 7, 7.5','2, 2'],
+['ET tube 2.5, 3','3, 3'],['ET tube 3.5, 5','3, 2'],['Handle','2'],
+['Blade 0 ตรง, 1, 2, 3 โค้ง','2, 1, 1'],['ไฟ Laryngoscope สว่างชัดดี','ดี'],
+['Ambu ผู้ใหญ่ + Mask','1, 1'],['Ambu เด็ก + Mask','5, 9'],['Airway ผู้ใหญ่, เด็ก','5, 2'],
+['เข็ม No 18, 24','3, 3'],['Syring Insulin, 10 ml','2, 2'],['สำลี, Alcohol 70%','2, 1'],
+['ก๊อซ bandage, พลาสเตอร์, กรรไกร','1, 1'],['ไฟฉายเปิดแล้วไฟติดดี','1, ดี'],['ถ่านสำรอง','2'],
+['Tunique','1'],['หมอนทราย, กระดานรองหลัง','1, 1'],['สาย Suction No 6, 8','5, 5'],
+['สาย O2 cannular, O2 mask c bag','2, 4'],['Suction + สายต่อ + ข้อต่อพร้อม','พร้อม'],
+['O2 ถังกลางที่ warmer ตัวใหญ่','มี']
+];
+function openPage(page){
+  ['home','medicine','emergency'].forEach(id=>document.getElementById(id).classList.toggle('hidden',id!==page));
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function loadJSON(key,fallback){try{return JSON.parse(localStorage.getItem(key))||fallback}catch(e){return fallback}}
+function renderMedicine(){
+ const saved=loadJSON('lr_medicine',{}), tbody=document.querySelector('#medicineTable tbody'); tbody.innerHTML='';
+ medicines.forEach((m,i)=>{
+  const old=saved[i]||{}, qty=old.qty===undefined?m[2]:old.qty;
+  const tr=document.createElement('tr'); tr.innerHTML=`<td class="num">${i+1}</td><td>${m[0]}</td><td>${m[1]}</td><td class="num">${m[2]}</td>
+  <td class="num"><input class="qty" type="number" min="0" step="1" aria-label="จำนวนคงเหลือ ${m[1]}" value="${escapeAttr(qty)}" data-qty="${i}"></td>
+  <td class="num" id="status-${i}"></td><td><input type="text" aria-label="หมายเหตุ ${m[1]}" placeholder="หมายเหตุ" value="${escapeAttr(old.note||'')}" data-note="${i}"></td>`;
+  tbody.appendChild(tr);
+ });
+ tbody.querySelectorAll('[data-qty]').forEach(el=>el.addEventListener('input',()=>updateStatus(Number(el.dataset.qty))));
+ medicines.forEach((_,i)=>updateStatus(i));
+}
+function escapeAttr(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function updateStatus(i){
+ const input=document.querySelector(`[data-qty="${i}"]`), n=Number(input.value), cell=document.getElementById(`status-${i}`);
+ if(input.value===''||!Number.isFinite(n)){cell.innerHTML='';return}
+ cell.innerHTML=n>=medicines[i][2]?'<span class="status ok">ครบ</span>':'<span class="status low">ต่ำกว่ามาตรฐาน</span>';
+}
+function saveMedicine(){
+ const data={}; medicines.forEach((_,i)=>{data[i]={qty:document.querySelector(`[data-qty="${i}"]`).value,note:document.querySelector(`[data-note="${i}"]`).value}});
+ try{localStorage.setItem('lr_medicine',JSON.stringify(data));}catch(e){}
+ const msg=document.getElementById('medMessage');
+ if(!isSheetConfigured()){msg.textContent='บันทึกไว้ในอุปกรณ์นี้แล้ว แต่ยังไม่ได้เชื่อม Google Sheets';return;}
+ msg.textContent='กำลังบันทึกลง Google Sheets...';
+ postToGoogleSheet('saveMedicine',data,
+   ()=>{msg.textContent='บันทึกข้อมูลลง Google Sheets แผ่นงาน “ยาและเวชภัณฑ์” สำเร็จแล้ว';},
+   err=>{msg.textContent='บันทึกเข้า Google Sheets ไม่สำเร็จ: '+err.message+' (ข้อมูลสำรองยังอยู่ในอุปกรณ์นี้)';});
+}
+function resetMedicine(){if(!confirm('ต้องการคืนค่าจำนวนคงเหลือให้เท่ากับจำนวนมาตรฐานทั้งหมดหรือไม่?'))return;localStorage.removeItem('lr_medicine');renderMedicine();document.getElementById('medMessage').textContent='คืนค่าจำนวนเริ่มต้นแล้ว (ยังไม่ได้บันทึกการแก้ไขอื่น)';}
+function renderEmergency(){
+ const saved=loadJSON('lr_emergency',{}),tbody=document.querySelector('#emergencyTable tbody');tbody.innerHTML='';
+ emergencyItems.forEach((item,i)=>{const v=saved.rows?.[i]||{};const tr=document.createElement('tr');
+ tr.innerHTML=`<td class="num">${i+1}</td><td>${item[0]}</td><td>${item[1]}</td>
+ <td><input aria-label="ผลตรวจวันที่ 1 ${item[0]}" type="text" placeholder="ผลตรวจ" value="${escapeAttr(v.day1||'')}" data-field="day1" data-row="${i}"></td>
+ <td><input class="exp" aria-label="วันหมดอายุวันที่ 1 ${item[0]}" type="date" value="${escapeAttr(v.exp1||'')}" data-field="exp1" data-row="${i}"></td>
+ <td><input aria-label="ผลตรวจวันที่ 16 ${item[0]}" type="text" placeholder="ผลตรวจ" value="${escapeAttr(v.day16||'')}" data-field="day16" data-row="${i}"></td>
+ <td><input class="exp" aria-label="วันหมดอายุวันที่ 16 ${item[0]}" type="date" value="${escapeAttr(v.exp16||'')}" data-field="exp16" data-row="${i}"></td>`;
+ tbody.appendChild(tr);
+ });
+ document.getElementById('inspector').value=saved.inspector||'';
+}
+function saveEmergency(){
+ const rows={};emergencyItems.forEach((_,i)=>{rows[i]={};document.querySelectorAll(`[data-row="${i}"]`).forEach(el=>rows[i][el.dataset.field]=el.value)});
+ const data={rows,inspector:document.getElementById('inspector').value,savedAt:new Date().toISOString()};
+ try{localStorage.setItem('lr_emergency',JSON.stringify(data));}catch(e){}
+ const msg=document.getElementById('emMessage');
+ if(!isSheetConfigured()){msg.textContent='บันทึกไว้ในอุปกรณ์นี้แล้ว แต่ยังไม่ได้เชื่อม Google Sheets';return;}
+ msg.textContent='กำลังบันทึกลง Google Sheets...';
+ postToGoogleSheet('saveEmergency',data,
+   ()=>{msg.textContent='บันทึกข้อมูลลง Google Sheets แผ่นงาน “รถ Emergency” สำเร็จแล้ว';},
+   err=>{msg.textContent='บันทึกเข้า Google Sheets ไม่สำเร็จ: '+err.message+' (ข้อมูลสำรองยังอยู่ในอุปกรณ์นี้)';});
+}
+
+renderMedicine();renderEmergency();
+loadFromGoogleSheet();
+</script>
+</body>
+</html>
