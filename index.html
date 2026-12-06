@@ -12,7 +12,7 @@ header h1{font-size:clamp(23px,4vw,32px);margin:0 0 5px}header p{margin:0;opacit
 main{max-width:1180px;margin:26px auto;padding:0 16px 40px}
 .hidden{display:none!important}
 .home-title{text-align:center;margin:12px 0 24px}.home-title h2{margin:0 0 7px}.home-title p{margin:0;color:var(--muted)}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px;max-width:800px;margin:0 auto}
+.inspection-meta{max-width:800px;margin:0 auto 18px}.meta-grid{display:grid;grid-template-columns:1fr 1fr 1.5fr;gap:12px}.meta-grid label{display:block;font-weight:700;margin:0 0 6px}.meta-grid input,.meta-grid select{width:100%;min-width:0}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px;max-width:800px;margin:0 auto}
 .category{border:1px solid var(--line);background:white;border-radius:20px;padding:30px 20px;text-align:center;cursor:pointer;box-shadow:0 5px 18px #24364b0b;transition:.18s}
 .category:hover{transform:translateY(-3px);box-shadow:0 12px 26px #24364b18}.category .emoji{font-size:48px}.category h3{margin:12px 0 5px;font-size:22px}.category p{margin:0;color:var(--muted)}
 .category.medicine{border-top:6px solid var(--pink)}.category.emergency{border-top:6px solid var(--blue)}
@@ -30,16 +30,23 @@ input.qty{max-width:110px;text-align:center}input.exp{min-width:145px}
 .status{font-size:12px;font-weight:700;border-radius:999px;padding:4px 8px;display:inline-block}.ok{background:#dcfce7;color:#166534}.low{background:#fee2e2;color:#991b1b}
 .note{font-size:13px;color:var(--muted);margin:12px 0 0}.message{margin:12px 0 0;font-weight:600;color:var(--green);min-height:22px}
 .emergency table{min-width:980px}.emergency th{background:#334e79}.emergency tbody tr:nth-child(even){background:#f8fafc}.emergency td:nth-child(4),.emergency td:nth-child(6){background:#fff0e8}
-.sign-row{display:flex;align-items:center;gap:12px;max-width:500px;margin:18px auto 4px}.sign-row label{white-space:nowrap;font-weight:600}
 .footer{text-align:center;color:#94a3b8;font-size:12px;margin-top:28px}
-@media(max-width:600px){main{padding:0 10px 30px}.panel{padding:10px}.toolbar button{flex:1}.sign-row{align-items:flex-start;flex-direction:column}.sign-row input{width:100%}}
+@media(max-width:600px){.meta-grid{grid-template-columns:1fr}main{padding:0 10px 30px}.panel{padding:10px}.toolbar button{flex:1}}
 </style>
 </head>
 <body>
 <header><h1>LR Chaibadan</h1><p>ระบบตรวจเช็คสต็อกและอุปกรณ์ห้องคลอด</p></header>
 <main>
 <section id="home">
-  <div class="home-title"><h2>เลือกหมวดหมู่ที่ต้องการตรวจสอบ</h2><p>ระบบบันทึกข้อมูลไว้ในอุปกรณ์นี้โดยอัตโนมัติ</p></div>
+  <div class="home-title"><h2>เลือกหมวดหมู่ที่ต้องการตรวจสอบ</h2><p>กรอกข้อมูลการตรวจประจำเวรก่อนเลือกหมวดหมู่</p></div>
+  <div class="panel inspection-meta">
+    <div class="meta-grid">
+      <div><label for="inspectionDate">วันที่ตรวจ</label><input id="inspectionDate" type="date"></div>
+      <div><label for="inspectionShift">เวร</label><select id="inspectionShift"><option value="">-- เลือกเวร --</option><option value="เช้า">เช้า</option><option value="บ่าย">บ่าย</option><option value="ดึก">ดึก</option></select></div>
+      <div><label for="homeInspector">ชื่อผู้ตรวจสอบ</label><input id="homeInspector" type="text" placeholder="ชื่อ-นามสกุลผู้ตรวจสอบ"></div>
+    </div>
+    <p class="note">ข้อมูลวันที่ เวร และชื่อผู้ตรวจสอบจะถูกแนบไปกับการบันทึกทั้ง 2 หมวด</p>
+  </div>
   <div class="cards">
     <button class="category medicine" onclick="openPage('medicine')"><div class="emoji">💊</div><h3>ยาและเวชภัณฑ์</h3><p>เช็คจำนวนคงเหลือและหมายเหตุ</p></button>
     <button class="category emergency" onclick="openPage('emergency')"><div class="emoji">🚑</div><h3>รถ Emergency</h3><p>เช็คสต็อกรถ Emergency</p></button>
@@ -66,7 +73,6 @@ input.qty{max-width:110px;text-align:center}input.exp{min-width:145px}
     <div class="table-wrap"><table id="emergencyTable">
       <thead><tr><th class="num">ลำดับ</th><th>รายการ</th><th>จำนวน</th><th>วันที่ 1</th><th>EXP.</th><th>วันที่ 16</th><th>EXP.</th></tr></thead><tbody></tbody>
     </table></div>
-    <div class="sign-row"><label for="inspector">ลงชื่อผู้ตรวจนับ</label><input id="inspector" placeholder="ชื่อ-นามสกุลผู้ตรวจนับ"></div>
     <p id="emMessage" class="message" aria-live="polite"></p>
     <p class="note">ช่อง EXP. ใช้ระบุวันหมดอายุเท่านั้น หากไม่มีวันหมดอายุสามารถเว้นว่างได้ ข้อมูลบันทึกไว้ในเบราว์เซอร์/อุปกรณ์นี้</p>
   </div>
@@ -91,6 +97,8 @@ function loadFromGoogleSheet(){
       if(result && result.ok){
         if(result.medicine) localStorage.setItem('lr_medicine', JSON.stringify(result.medicine));
         if(result.emergency) localStorage.setItem('lr_emergency', JSON.stringify(result.emergency));
+        if(result.meta) localStorage.setItem('lr_meta', JSON.stringify(result.meta));
+        renderHomeMeta();
         renderMedicine();
         renderEmergency();
       }
@@ -159,7 +167,29 @@ const emergencyItems = [
 ['สาย O2 cannular, O2 mask c bag','2, 4'],['Suction + สายต่อ + ข้อต่อพร้อม','พร้อม'],
 ['O2 ถังกลางที่ warmer ตัวใหญ่','มี']
 ];
+function todayLocalISO(){
+  const d=new Date(); const offset=d.getTimezoneOffset(); return new Date(d.getTime()-offset*60000).toISOString().slice(0,10);
+}
+function getHomeMeta(){
+  return {
+    date:document.getElementById('inspectionDate').value,
+    shift:document.getElementById('inspectionShift').value,
+    inspector:document.getElementById('homeInspector').value.trim()
+  };
+}
+function renderHomeMeta(){
+  const saved=loadJSON('lr_meta',{});
+  document.getElementById('inspectionDate').value=saved.date||todayLocalISO();
+  document.getElementById('inspectionShift').value=saved.shift||'';
+  document.getElementById('homeInspector').value=saved.inspector||'';
+}
+function saveHomeMeta(){
+  const meta=getHomeMeta();
+  try{localStorage.setItem('lr_meta',JSON.stringify(meta));}catch(e){}
+  return meta;
+}
 function openPage(page){
+ saveHomeMeta();
   ['home','medicine','emergency'].forEach(id=>document.getElementById(id).classList.toggle('hidden',id!==page));
   window.scrollTo({top:0,behavior:'smooth'});
 }
@@ -188,8 +218,8 @@ function saveMedicine(){
  const msg=document.getElementById('medMessage');
  if(!isSheetConfigured()){msg.textContent='บันทึกไว้ในอุปกรณ์นี้แล้ว แต่ยังไม่ได้เชื่อม Google Sheets';return;}
  msg.textContent='กำลังบันทึกลง Google Sheets...';
- postToGoogleSheet('saveMedicine',data,
-   ()=>{msg.textContent='บันทึกข้อมูลลง Google Sheets แผ่นงาน “ยาและเวชภัณฑ์” สำเร็จแล้ว';},
+ postToGoogleSheet('saveMedicine',{items:data,meta:saveHomeMeta()},
+   ()=>{msg.textContent='บันทึกประวัติการตรวจลง Google Sheets แผ่นงาน “ยาและเวชภัณฑ์” สำเร็จแล้ว';},
    err=>{msg.textContent='บันทึกเข้า Google Sheets ไม่สำเร็จ: '+err.message+' (ข้อมูลสำรองยังอยู่ในอุปกรณ์นี้)';});
 }
 function resetMedicine(){if(!confirm('ต้องการคืนค่าจำนวนคงเหลือให้เท่ากับจำนวนมาตรฐานทั้งหมดหรือไม่?'))return;localStorage.removeItem('lr_medicine');renderMedicine();document.getElementById('medMessage').textContent='คืนค่าจำนวนเริ่มต้นแล้ว (ยังไม่ได้บันทึกการแก้ไขอื่น)';}
@@ -203,17 +233,17 @@ function renderEmergency(){
  <td><input class="exp" aria-label="วันหมดอายุวันที่ 16 ${item[0]}" type="date" value="${escapeAttr(v.exp16||'')}" data-field="exp16" data-row="${i}"></td>`;
  tbody.appendChild(tr);
  });
- document.getElementById('inspector').value=saved.inspector||'';
 }
 function saveEmergency(){
  const rows={};emergencyItems.forEach((_,i)=>{rows[i]={};document.querySelectorAll(`[data-row="${i}"]`).forEach(el=>rows[i][el.dataset.field]=el.value)});
- const data={rows,inspector:document.getElementById('inspector').value,savedAt:new Date().toISOString()};
+ const meta=saveHomeMeta();
+ const data={rows,meta,savedAt:new Date().toISOString()};
  try{localStorage.setItem('lr_emergency',JSON.stringify(data));}catch(e){}
  const msg=document.getElementById('emMessage');
  if(!isSheetConfigured()){msg.textContent='บันทึกไว้ในอุปกรณ์นี้แล้ว แต่ยังไม่ได้เชื่อม Google Sheets';return;}
  msg.textContent='กำลังบันทึกลง Google Sheets...';
  postToGoogleSheet('saveEmergency',data,
-   ()=>{msg.textContent='บันทึกข้อมูลลง Google Sheets แผ่นงาน “รถ Emergency” สำเร็จแล้ว';},
+   ()=>{msg.textContent='บันทึกประวัติการตรวจลง Google Sheets แผ่นงาน “รถ Emergency” สำเร็จแล้ว';},
    err=>{msg.textContent='บันทึกเข้า Google Sheets ไม่สำเร็จ: '+err.message+' (ข้อมูลสำรองยังอยู่ในอุปกรณ์นี้)';});
 }
 
